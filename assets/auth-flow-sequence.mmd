@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant VM as vm-web-01<br/>(Managed Identity)
+    participant Entra as Microsoft Entra ID
+    participant KV as Key Vault<br/>(kv-lab03-wayne)
+    participant SQL as Azure SQL Database<br/>(sqldb-app)
+
+    VM->>Entra: Request access token (no credentials needed — identity is the VM itself)
+    Entra-->>VM: Access token
+    VM->>KV: GET secret "SqlAdminPassword" (token attached)
+    KV->>Entra: Validate token + check RBAC role assignment
+    Entra-->>KV: Confirmed: vm-web-01 has "Key Vault Secrets User"
+    KV-->>VM: Secret value returned
+    VM->>SQL: Connect using sqladmin + retrieved password
+    SQL-->>VM: Connection established

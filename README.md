@@ -49,8 +49,14 @@ Full click-by-click instructions with every field value live in **[SOP.md](SOP.m
 
 ### Final state
 
+![Final-state architecture diagram](assets/architecture-final-state.png)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
-flowchart TB
+%%{init: {"flowchart": {"nodeSpacing": 40, "rankSpacing": 80, "curve": "linear"}}}%%
+flowchart LR
     subgraph RG2["Resource Group: rg-lab02-wayne"]
         WEB["vm-web-01<br/>(Web Server VM)<br/>🪪 System-Assigned Managed Identity"]
         DB_OLD["vm-db-01<br/>❌ DELETED<br/>(VM + OS Disk + NIC removed)"]
@@ -63,16 +69,22 @@ flowchart TB
         SRV --> SQL
     end
 
-    WEB -- "1. Get token, request secret" --> KV
-    WEB -- "2. Connect using retrieved password" --> SQL
+    WEB -- "1: get token, request secret" --> KV
+    WEB -- "2: connect using retrieved password" --> SQL
 
     style DB_OLD fill:#f8d7da,stroke:#c00,stroke-dasharray: 5 5,color:#900
     style KV fill:#e2f0ff,stroke:#0366d6
     style SQL fill:#e2f0ff,stroke:#0366d6
     style WEB fill:#dff5e1,stroke:#28a745
 ```
+</details>
 
 ### Runtime authentication flow (how the password never touches code)
+
+![Runtime authentication flow sequence diagram](assets/auth-flow-sequence.png)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -90,14 +102,21 @@ sequenceDiagram
     VM->>SQL: Connect using sqladmin + retrieved password
     SQL-->>VM: Connection established
 ```
+</details>
 
 ### Least-privilege role assignments on the Key Vault
+
+![Key Vault RBAC role assignments diagram](assets/rbac-roles.png)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
     Me["👤 Wayne<br/>(human operator)"] -- "Key Vault Administrator<br/>(full mgmt: create/read/update/delete)" --> KV["kv-lab03-wayne"]
     VM["🪪 vm-web-01<br/>(Managed Identity)"] -- "Key Vault Secrets User<br/>(read-only, secrets only)" --> KV
 ```
+</details>
 
 ## Security Considerations
 

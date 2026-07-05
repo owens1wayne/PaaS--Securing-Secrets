@@ -1,0 +1,3 @@
+flowchart LR
+    Me["👤 Wayne<br/>(human operator)"] -- "Key Vault Administrator<br/>(full mgmt: create/read/update/delete)" --> KV["kv-lab03-wayne"]
+    VM["🪪 vm-web-01<br/>(Managed Identity)"] -- "Key Vault Secrets User<br/>(read-only, secrets only)" --> KV
