@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; background:#0b0f1a; }
+  #page { width: 1650px; background:#0b0f1a; padding-bottom: 40px; }
+  .banner { background: linear-gradient(90deg,#1f6feb,#0a58ca); color:#fff; font-size:26px; font-weight:700;
+            text-align:center; padding:22px 20px; letter-spacing:.3px; }
+  .stage { position:relative; padding: 30px 40px 40px; min-height: 640px; }
+  .pill { display:inline-block; background:#1f6feb; color:#fff; font-weight:700; font-size:13px;
+          padding:7px 18px; border-radius:20px; letter-spacing:.5px; }
+  .session { position:absolute; top:30px; left:40px; }
+  .legend { position:absolute; left:40px; bottom:20px; background:#111827; border:1px solid #30363d;
+            border-radius:10px; padding:14px 20px; font-size:13px; color:#c9d1d9; width:340px; }
+  .legend h4 { margin:0 0 10px; color:#f0f6fc; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+  .legend .row { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .legend .swatch { width:28px; height:0; border-top:3px solid; }
+
+  .card { position:absolute; border-radius:10px; padding:16px 18px; }
+  .card .title { font-weight:700; font-size:17px; color:#f0f6fc; }
+  .card .subtitle { font-weight:600; font-size:13px; margin:3px 0 8px; }
+  .card .line { font-size:12.5px; color:#c9d1d9; margin:4px 0; }
+
+  .purple { border:2px solid #8957e5; background:rgba(137,87,229,0.10); }
+  .purple .subtitle { color:#d2a8ff; }
+  .green  { border:2px solid #2ea043; background:rgba(46,160,67,0.10); }
+  .green .subtitle { color:#56d364; }
+  .blue   { border:2px solid #388bfd; background:rgba(56,139,253,0.10); }
+  .blue .subtitle { color:#79c0ff; }
+
+  .callout { position:absolute; border-radius:8px; padding:9px 14px; font-size:12px; border:1px solid; }
+
+  svg text { font-family:'Segoe UI', system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="banner">Key Vault Access — Least Privilege by Design</div>
+  <div class="stage" id="stage">
+    <div class="session"><span class="pill">SESSION 03</span></div>
+
+    <div class="legend">
+      <h4>Legend</h4>
+      <div class="row"><span class="swatch" style="border-color:#a371f7"></span> Administrator — full management</div>
+      <div class="row"><span class="swatch" style="border-color:#3fb950"></span> Secrets User — read-only</div>
+    </div>
+
+    <div class="card purple" id="me" style="left:70px; top:110px; width:320px; height:130px;">
+      <div class="title">👤 Wayne</div>
+      <div class="subtitle">Human operator</div>
+      <div class="line">Set up the vault and its contents</div>
+    </div>
+
+    <div class="card green" id="vm" style="left:70px; top:320px; width:320px; height:130px;">
+      <div class="title">🪪 vm-web-01</div>
+      <div class="subtitle">System-Assigned Managed Identity</div>
+      <div class="line">Runtime consumer of the SQL secret</div>
+    </div>
+
+    <div class="card blue" id="kv" style="left:1120px; top:200px; width:420px; height:170px;">
+      <div class="title">kv-lab03-wayne</div>
+      <div class="subtitle">Azure Key Vault (Standard, RBAC)</div>
+      <div class="line">Secret: SqlAdminPassword</div>
+      <div class="line">Permission model: Azure RBAC</div>
+    </div>
+
+    <div class="callout" id="calloutMe" style="left:520px; top:245px; width:420px; border-color:#a371f7; color:#d2a8ff; background:rgba(137,87,229,0.08);">
+      If compromised: full control of the vault — every secret, key, and certificate.
+    </div>
+    <div class="callout" id="calloutVm" style="left:520px; top:430px; width:420px; border-color:#3fb950; color:#56d364; background:rgba(46,160,67,0.08);">
+      If compromised: attacker can read exactly one secret. Nothing else.
+    </div>
+
+    <svg id="overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;">
+      <defs>
+        <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#a371f7" />
+        </marker>
+        <marker id="arrowGreen2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#3fb950" />
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</div>
+<script>
+function rectRel(el, container) {
+  const r = el.getBoundingClientRect();
+  const c = container.getBoundingClientRect();
+  return {
+    left:r.left-c.left, top:r.top-c.top, right:r.right-c.left, bottom:r.bottom-c.top,
+    width:r.width, height:r.height, cx:(r.left+r.right)/2-c.left, cy:(r.top+r.bottom)/2-c.top
+  };
+}
+function drawArrow(svg, x1,y1,x2,y2,color,marker,label,labelOffsetY) {
+  const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns,"path");
+  const midx = (x1+x2)/2, midy=(y1+y2)/2;
+  path.setAttribute("d", `M${x1},${y1} L${x2},${y2}`);
+  path.setAttribute("stroke", color);
+  path.setAttribute("stroke-width", "3");
+  path.setAttribute("fill", "none");
+  path.setAttribute("marker-end", `url(#${marker})`);
+  svg.appendChild(path);
+
+  if (label) {
+    const bw = label.length * 6.6 + 18;
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", midx - bw/2);
+    rect.setAttribute("y", midy + (labelOffsetY||0) - 15);
+    rect.setAttribute("width", bw);
+    rect.setAttribute("height", 24);
+    rect.setAttribute("rx", 5);
+    rect.setAttribute("fill", "#0b0f1a");
+    rect.setAttribute("stroke", color);
+    rect.setAttribute("stroke-width", "1");
+    svg.appendChild(rect);
+
+    const text = document.createElementNS(ns, "text");
+    text.setAttribute("x", midx);
+    text.setAttribute("y", midy + (labelOffsetY||0) + 2);
+    text.setAttribute("fill", color);
+    text.setAttribute("font-size", "13");
+    text.setAttribute("font-weight", "700");
+    text.setAttribute("text-anchor", "middle");
+    text.textContent = label;
+    svg.appendChild(text);
+  }
+}
+window.addEventListener('load', () => {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('overlay');
+  const me = rectRel(document.getElementById('me'), stage);
+  const vm = rectRel(document.getElementById('vm'), stage);
+  const kv = rectRel(document.getElementById('kv'), stage);
+
+  drawArrow(svg, me.right, me.cy, kv.left, kv.top+35, '#a371f7', 'arrowPurple', 'Key Vault Administrator (full mgmt)');
+  drawArrow(svg, vm.right, vm.cy, kv.left, kv.bottom-35, '#3fb950', 'arrowGreen2', 'Key Vault Secrets User (read-only)');
+
+  window.__done = true;
+});
+</script>
+</body>
+</html>

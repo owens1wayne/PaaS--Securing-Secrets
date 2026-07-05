@@ -51,62 +51,19 @@ Full click-by-click instructions with every field value live in **[SOP.md](SOP.m
 
 ![Final-state architecture diagram](assets/architecture-final-state.png)
 
-<details>
-<summary>Mermaid source</summary>
-
-```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 40, "rankSpacing": 80, "curve": "linear"}}}%%
-flowchart LR
-    subgraph RG2["Resource Group: rg-lab02-wayne"]
-        WEB["vm-web-01<br/>(Web Server VM)<br/>🪪 System-Assigned Managed Identity"]
-        DB_OLD["vm-db-01<br/>❌ DELETED<br/>(VM + OS Disk + NIC removed)"]
-    end
-
-    subgraph RG3["Resource Group: rg-lab03-wayne"]
-        KV["Azure Key Vault<br/>kv-lab03-wayne<br/>Secret: SqlAdminPassword"]
-        SRV["SQL Server: sql-server-wayne"]
-        SQL["Azure SQL Database<br/>sqldb-app (Basic, 5 DTU)"]
-        SRV --> SQL
-    end
-
-    WEB -- "1: get token, request secret" --> KV
-    WEB -- "2: connect using retrieved password" --> SQL
-
-    style DB_OLD fill:#f8d7da,stroke:#c00,stroke-dasharray: 5 5,color:#900
-    style KV fill:#e2f0ff,stroke:#0366d6
-    style SQL fill:#e2f0ff,stroke:#0366d6
-    style WEB fill:#dff5e1,stroke:#28a745
-```
-</details>
+<sub>Source: [architecture-final-state.html](assets/architecture-final-state.html) — open in a browser to view/edit, screenshot to re-render.</sub>
 
 ### Runtime authentication flow (how the password never touches code)
 
 ![Runtime authentication flow sequence diagram](assets/auth-flow-sequence.png)
 
-<details>
-<summary>Mermaid source</summary>
-
-```mermaid
-sequenceDiagram
-    participant VM as vm-web-01<br/>(Managed Identity)
-    participant Entra as Microsoft Entra ID
-    participant KV as Key Vault<br/>(kv-lab03-wayne)
-    participant SQL as Azure SQL Database<br/>(sqldb-app)
-
-    VM->>Entra: Request access token (no credentials needed — identity is the VM itself)
-    Entra-->>VM: Access token
-    VM->>KV: GET secret "SqlAdminPassword" (token attached)
-    KV->>Entra: Validate token + check RBAC role assignment
-    Entra-->>KV: Confirmed: vm-web-01 has "Key Vault Secrets User"
-    KV-->>VM: Secret value returned
-    VM->>SQL: Connect using sqladmin + retrieved password
-    SQL-->>VM: Connection established
-```
-</details>
+<sub>Source: [auth-flow-sequence.html](assets/auth-flow-sequence.html)</sub>
 
 ### Least-privilege role assignments on the Key Vault
 
 ![Key Vault RBAC role assignments diagram](assets/rbac-roles.png)
+
+<sub>Source: [rbac-roles.html](assets/rbac-roles.html)</sub>
 
 <details>
 <summary>Mermaid source</summary>

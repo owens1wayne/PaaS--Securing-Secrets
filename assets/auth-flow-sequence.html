@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; background:#0b0f1a; }
+  #page { width: 1650px; background:#0b0f1a; padding-bottom: 40px; }
+  .banner { background: linear-gradient(90deg,#1f6feb,#0a58ca); color:#fff; font-size:26px; font-weight:700;
+            text-align:center; padding:22px 20px; letter-spacing:.3px; }
+  .stage { position:relative; padding: 30px 40px 40px; min-height: 780px; }
+  .pill { display:inline-block; background:#1f6feb; color:#fff; font-weight:700; font-size:13px;
+          padding:7px 18px; border-radius:20px; letter-spacing:.5px; }
+  .session { position:absolute; top:30px; left:40px; }
+  .legend { position:absolute; left:40px; bottom:20px; background:#111827; border:1px solid #30363d;
+            border-radius:10px; padding:14px 20px; font-size:13px; color:#c9d1d9; width:300px; }
+  .legend h4 { margin:0 0 10px; color:#f0f6fc; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+  .legend .row { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .legend .swatch { width:28px; height:0; border-top:3px solid; }
+  .legend .solid { border-top-style:solid; }
+  .legend .dashed { border-top-style:dashed; }
+
+  .lane { position:absolute; top:110px; width:280px; border-radius:10px; padding:14px 16px; text-align:center; }
+  .lane .title { font-weight:700; font-size:15px; color:#f0f6fc; }
+  .lane .subtitle { font-size:12px; margin-top:4px; }
+  .laneline { position:absolute; top:172px; width:2px; border-left:2px dashed #30363d; }
+
+  .green  { border:2px solid #2ea043; background:rgba(46,160,67,0.10); }
+  .green .subtitle { color:#56d364; }
+  .purple { border:2px solid #8957e5; background:rgba(137,87,229,0.10); }
+  .purple .subtitle { color:#d2a8ff; }
+  .blue   { border:2px solid #388bfd; background:rgba(56,139,253,0.10); }
+  .blue .subtitle { color:#79c0ff; }
+
+  .steplabel { position:absolute; font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:5px;
+               background:#0b0f1a; border:1px solid; white-space:nowrap; }
+  .stepnum { position:absolute; width:24px; height:24px; border-radius:50%; color:#fff; font-weight:700;
+             font-size:12.5px; display:flex; align-items:center; justify-content:center; }
+
+  svg text { font-family:'Segoe UI', system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="page">
+  <div class="banner">Runtime Authentication Flow — No Password in Code</div>
+  <div class="stage" id="stage">
+    <div class="session"><span class="pill">SESSION 03</span></div>
+
+    <div class="legend">
+      <h4>Legend</h4>
+      <div class="row"><span class="swatch solid" style="border-color:#58a6ff"></span> Request</div>
+      <div class="row"><span class="swatch dashed" style="border-color:#8b949e"></span> Response</div>
+    </div>
+
+    <div class="lane green" id="lane1" style="left:70px; width:260px;">
+      <div class="title">vm-web-01</div>
+      <div class="subtitle">Managed Identity</div>
+    </div>
+    <div class="lane purple" id="lane2" style="left:560px; width:280px;">
+      <div class="title">Microsoft Entra ID</div>
+      <div class="subtitle">Identity Provider</div>
+    </div>
+    <div class="lane blue" id="lane3" style="left:1080px; width:240px;">
+      <div class="title">Key Vault</div>
+      <div class="subtitle">kv-lab03-wayne</div>
+    </div>
+    <div class="lane blue" id="lane4" style="left:1400px; width:220px;">
+      <div class="title">Azure SQL Database</div>
+      <div class="subtitle">sqldb-app</div>
+    </div>
+
+    <svg id="overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;">
+      <defs>
+        <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#58a6ff" />
+        </marker>
+        <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#8b949e" />
+        </marker>
+        <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#3fb950" />
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</div>
+<script>
+function rectRel(el, container) {
+  const r = el.getBoundingClientRect();
+  const c = container.getBoundingClientRect();
+  return {
+    left:r.left-c.left, top:r.top-c.top, right:r.right-c.left, bottom:r.bottom-c.top,
+    width:r.width, height:r.height, cx:(r.left+r.right)/2-c.left, cy:(r.top+r.bottom)/2-c.top
+  };
+}
+function laneLine(svg, x, y1, y2) {
+  const ns = "http://www.w3.org/2000/svg";
+  const line = document.createElementNS(ns,"line");
+  line.setAttribute("x1", x); line.setAttribute("y1", y1);
+  line.setAttribute("x2", x); line.setAttribute("y2", y2);
+  line.setAttribute("stroke", "#30363d");
+  line.setAttribute("stroke-width", "2");
+  line.setAttribute("stroke-dasharray", "4,4");
+  svg.appendChild(line);
+}
+function step(svg, num, x1, x2, y, color, marker, label, dashed) {
+  const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns,"path");
+  path.setAttribute("d", `M${x1},${y} L${x2},${y}`);
+  path.setAttribute("stroke", color);
+  path.setAttribute("stroke-width", "2.5");
+  if (dashed) path.setAttribute("stroke-dasharray", "6,4");
+  path.setAttribute("fill", "none");
+  path.setAttribute("marker-end", x2 > x1 ? `url(#${marker})` : "");
+  path.setAttribute("marker-start", x2 < x1 ? `url(#${marker})` : "");
+  svg.appendChild(path);
+
+  const midx = (x1+x2)/2;
+  const circ = document.createElementNS(ns,"circle");
+  circ.setAttribute("cx", x1); circ.setAttribute("cy", y); circ.setAttribute("r", 12);
+  circ.setAttribute("fill", color);
+  svg.appendChild(circ);
+  const numtext = document.createElementNS(ns,"text");
+  numtext.setAttribute("x", x1); numtext.setAttribute("y", y+4);
+  numtext.setAttribute("fill", "#fff"); numtext.setAttribute("font-size","12"); numtext.setAttribute("font-weight","700");
+  numtext.setAttribute("text-anchor","middle");
+  numtext.textContent = num;
+  svg.appendChild(numtext);
+
+  const bw = label.length * 6.6 + 18;
+  const rect = document.createElementNS(ns,"rect");
+  rect.setAttribute("x", midx-bw/2); rect.setAttribute("y", y-32);
+  rect.setAttribute("width", bw); rect.setAttribute("height", 22); rect.setAttribute("rx", 5);
+  rect.setAttribute("fill", "#0b0f1a"); rect.setAttribute("stroke", color); rect.setAttribute("stroke-width","1");
+  svg.appendChild(rect);
+  const text = document.createElementNS(ns,"text");
+  text.setAttribute("x", midx); text.setAttribute("y", y-16);
+  text.setAttribute("fill", color); text.setAttribute("font-size","12.5"); text.setAttribute("font-weight","700");
+  text.setAttribute("text-anchor","middle");
+  text.textContent = label;
+  svg.appendChild(text);
+}
+window.addEventListener('load', () => {
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('overlay');
+  const l1 = rectRel(document.getElementById('lane1'), stage);
+  const l2 = rectRel(document.getElementById('lane2'), stage);
+  const l3 = rectRel(document.getElementById('lane3'), stage);
+  const l4 = rectRel(document.getElementById('lane4'), stage);
+
+  const bottomY = 740;
+  [l1,l2,l3,l4].forEach(l => laneLine(svg, l.cx, l.bottom, bottomY));
+
+  let y = 210;
+  const gap = 70;
+  step(svg, 1, l1.cx, l2.cx, y, '#58a6ff', 'arrowBlue', 'Request access token'); y+=gap;
+  step(svg, 2, l2.cx, l1.cx, y, '#8b949e', 'arrowGray', 'Access token issued', true); y+=gap;
+  step(svg, 3, l1.cx, l3.cx, y, '#58a6ff', 'arrowBlue', 'GET secret SqlAdminPassword (token attached)'); y+=gap;
+  step(svg, 4, l3.cx, l2.cx, y, '#d29922', 'arrowGray', 'Validate token + check RBAC role'); y+=gap;
+  step(svg, 5, l2.cx, l3.cx, y, '#8b949e', 'arrowGray', 'Confirmed: Key Vault Secrets User', true); y+=gap;
+  step(svg, 6, l3.cx, l1.cx, y, '#3fb950', 'arrowGreen', 'Secret value returned', true); y+=gap;
+  step(svg, 7, l1.cx, l4.cx, y, '#3fb950', 'arrowGreen', 'Connect using sqladmin + password'); y+=gap;
+  step(svg, 8, l4.cx, l1.cx, y, '#3fb950', 'arrowGreen', 'Connection established', true);
+
+  window.__done = true;
+});
+</script>
+</body>
+</html>
